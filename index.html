@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rafliansyah &bull; Trading & Productivity Hub</title>
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --card-bg: #151c28;
+      --card-border: #232d3f;
+      --input-bg: #1c2536;
+      --input-border: #2e3a50;
+      --accent: #3b82f6;
+      --green-profit: #10b981;
+      --red-loss: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Navigasi Tab */
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { font-size: 1.1rem; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover { color: var(--text-main); background: var(--input-bg); }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+
+    /* Layout Konten Utama */
+    main { flex: 1; padding: 30px 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
+
+    .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+    .tab-content.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; color: var(--text-main); }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+
+    input, select {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--input-border);
+      border-radius: 8px; padding: 10px 12px; color: var(--text-main); font-size: 0.9rem; outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .btn-action {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s; margin-top: 10px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+
+    /* Tab 1: Portofolio */
+    .profile-card { text-align: center; padding: 40px 20px; }
+    .avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--accent); display: inline-flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; margin-bottom: 16px; }
+    .tag-container { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    .tag { background: var(--input-bg); border: 1px solid var(--card-border); color: var(--accent); font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; }
+
+    /* Tab 2: Clock & Weather */
+    .clock-display { text-align: center; padding: 40px 0; }
+    .time-large { font-size: 4.5rem; font-weight: 700; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .date-text { color: var(--text-muted); font-size: 1.1rem; margin-top: 8px; }
+
+    /* Tab 3: Trading Calc & Journal Table */
+    .stats-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; text-align: center; }
+    .stat-box { background: var(--input-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); }
+    .stat-val { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+
+    .table-container { overflow-x: auto; max-height: 350px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--text-muted); position: sticky; top: 0; background: var(--card-bg); }
+
+    footer { text-align: center; padding: 20px; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--card-border); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">RAFLIANSYAH HUB</div>
+    <nav>
+      <button class="nav-btn active" onclick="switchTab('portfolio')">Portofolio</button>
+      <button class="nav-btn" onclick="switchTab('clock')">Jam & Cuaca</button>
+      <button class="nav-btn" onclick="switchTab('trading')">Risk Calculator</button>
+      <button class="nav-btn" onclick="switchTab('compound')">Compound Simulator</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: PORTOFOLIO -->
+    <section id="portfolio" class="tab-content active">
+      <div class="card profile-card">
+        <div class="avatar">R</div>
+        <h2>Rafliansyah</h2>
+        <p style="color:var(--text-muted); max-width: 500px; margin: 0 auto; font-size: 0.9rem;">
+          Engineering & Software Development &bull; Financial Market Analyst
+        </p>
+        <div class="tag-container">
+          <span class="tag">HTML / CSS / JS</span>
+          <span class="tag">Technical Analysis</span>
+          <span class="tag">Mechanical Drafting</span>
+          <span class="tag">Quality Control</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JAM & CUACA -->
+    <section id="clock" class="tab-content">
+      <div class="card clock-display">
+        <div class="time-large" id="mainClock">00:00:00</div>
+        <div class="date-text" id="mainDate">Memuat tanggal...</div>
+        <div style="margin-top: 20px; font-size: 0.9rem; color: var(--accent);" id="weatherStatus">
+          📍 Mendeteksi lokasi cuaca...
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RISK CALCULATOR & JURNAL -->
+    <section id="trading" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Risk Calculator</h2>
+          <div class="form-group">
+            <label>Aset</label>
+            <select id="asset" onchange="adjustAssetPreset()">
+              <option value="100">XAUUSD (Gold)</option>
+              <option value="20">US100 (Nasdaq)</option>
+              <option value="100000">EURUSD (Forex)</option>
+            </select>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Modal ($)</label>
+              <input type="number" id="balance" value="1000" oninput="calculateRisk()">
+            </div>
+            <div class="form-group">
+              <label>Risiko (%)</label>
+              <input type="number" id="riskPercent" value="1" step="0.1" oninput="calculateRisk()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Harga Entry</label>
+            <input type="number" id="entry" value="2650.00" step="any" oninput="calculateRisk()">
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Stop Loss (SL)</label>
+              <input type="number" id="sl" value="2645.00" step="any" oninput="calculateRisk()">
+            </div>
+            <div class="form-group">
+              <label>Take Profit (TP)</label>
+              <input type="number" id="tp" value="2665.00" step="any" oninput="calculateRisk()">
+            </div>
+          </div>
+          <button class="btn-action btn-primary" onclick="saveTradeRecord()">Simpan ke Jurnal</button>
+        </div>
+
+        <div class="card">
+          <h2>Jurnal Trading Plan</h2>
+          <div class="stats-summary">
+            <div class="stat-box"><div style="font-size:0.7rem; color:var(--text-muted);">TOTAL TRADE</div><div class="stat-val" id="statTotal">0</div></div>
+            <div class="stat-box"><div style="font-size:0.7rem; color:var(--text-muted);">EST. REWARD</div><div class="stat-val" style="color:var(--green-profit);" id="statReward">+$0</div></div>
+            <div class="stat-box"><div style="font-size:0.7rem; color:var(--text-muted);">RISK TOTAL</div><div class="stat-val" style="color:var(--red-loss);" id="statRisk">-$0</div></div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aset</th>
+                  <th>Entry</th>
+                  <th>SL / TP</th>
+                  <th>Lot</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="journalBody"></tbody>
+            </table>
+          </div>
+          <button class="btn-action" style="background:rgba(244,63,94,0.15); color:var(--red-loss); border:1px solid rgba(244,63,94,0.3);" onclick="clearJournal()">Hapus Semua Jurnal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMPOUND SIMULATOR -->
+    <section id="compound" class="tab-content">
+      <div class="card">
+        <h2>Simulasi Pertumbuhan Modal (Compound Growth)</h2>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+          <div class="form-group">
+            <label>Modal Awal ($)</label>
+            <input type="number" id="cInitial" value="1000">
+          </div>
+          <div class="form-group">
+            <label>Target Gain Per Periode (%)</label>
+            <input type="number" id="cGain" value="5">
+          </div>
+          <div class="form-group">
+            <label>Jumlah Periode (Trade/Minggu)</label>
+            <input type="number" id="cPeriods" value="12">
+          </div>
+        </div>
+        <button class="btn-action btn-primary" onclick="runCompoundSim()">Hitung Proyeksi</button>
+        
+        <div class="table-container" style="margin-top:20px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode</th>
+                <th>Modal Awal</th>
+                <th>Profit</th>
+                <th>Modal Akhir</th>
+              </tr>
+            </thead>
+            <tbody id="compoundBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>SYSTEM HUB ONLINE &bull; 2026</footer>
+
+  <script>
+    // System Navigasi Tab
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // Module Jam & Cuaca
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('mainClock').textContent = now.toTimeString().split(' ')[0];
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('mainDate').textContent = now.toLocaleDateString('id-ID', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current_weather=true`);
+          const data = await res.json();
+          document.getElementById('weatherStatus').textContent = `🌤️ Suhu Terkini: ${Math.round(data.current_weather.temperature)}°C`;
+        } catch(e) { document.getElementById('weatherStatus').textContent = 'Cuaca tidak tersedia'; }
+      });
+    }
+
+    // Module Risk Calculator & LocalStorage Journal
+    let journal = JSON.parse(localStorage.getItem('rafli_journal')) || [];
+
+    function calculateRisk() {
+      const balance = parseFloat(document.getElementById('balance').value) || 0;
+      const riskPercent = parseFloat(document.getElementById('riskPercent').value) || 0;
+      const entry = parseFloat(document.getElementById('entry').value) || 0;
+      const sl = parseFloat(document.getElementById('sl').value) || 0;
+      const tp = parseFloat(document.getElementById('tp').value) || 0;
+      const contractSize = parseFloat(document.getElementById('asset').value);
+
+      const riskUSD = balance * (riskPercent / 100);
+      const slDist = Math.abs(entry - sl);
+      const tpDist = Math.abs(entry - tp);
+
+      if (slDist === 0) return { lot: 0, riskUSD: 0, rewardUSD: 0 };
+
+      let lot = riskUSD / (slDist * contractSize);
+      lot = Math.max(0.01, Math.floor(lot * 100) / 100);
+      const rewardUSD = lot * tpDist * contractSize;
+
+      return { lot, riskUSD, rewardUSD, entry, sl, tp };
+    }
+
+    function saveTradeRecord() {
+      const calc = calculateRisk();
+      if (calc.lot === 0) return alert('Periksa input Stop Loss!');
+
+      const assetSel = document.getElementById('asset');
+      const assetName = assetSel.options[assetSel.selectedIndex].text.split(' ')[0];
+
+      journal.push({ asset: assetName, ...calc });
+      localStorage.setItem('rafli_journal', JSON.stringify(journal));
+      renderJournal();
+    }
+
+    function renderJournal() {
+      const tbody = document.getElementById('journalBody');
+      tbody.innerHTML = '';
+      let totalRisk = 0, totalReward = 0;
+
+      journal.forEach((item, index) => {
+        totalRisk += item.riskUSD;
+        totalReward += item.rewardUSD;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${item.asset}</b></td>
+          <td>${item.entry}</td>
+          <td><span style="color:var(--red-loss)">${item.sl}</span> / <span style="color:var(--green-profit)">${item.tp}</span></td>
+          <td>${item.lot}</td>
+          <td><button onclick="deleteTrade(${index})" style="background:transparent; border:none; color:var(--red-loss); cursor:pointer;">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('statTotal').textContent = journal.length;
+      document.getElementById('statRisk').textContent = '-$' + totalRisk.toFixed(0);
+      document.getElementById('statReward').textContent = '+$' + totalReward.toFixed(0);
+    }
+
+    function deleteTrade(index) {
+      journal.splice(index, 1);
+      localStorage.setItem('rafli_journal', JSON.stringify(journal));
+      renderJournal();
+    }
+
+    function clearJournal() {
+      if (confirm('Hapus seluruh jurnal?')) {
+        journal = [];
+        localStorage.removeItem('rafli_journal');
+        renderJournal();
+      }
+    }
+
+    function adjustAssetPreset() {
+      const asset = document.getElementById('asset').value;
+      if (asset === "100") { document.getElementById('entry').value = "2650.00"; document.getElementById('sl').value = "2645.00"; document.getElementById('tp').value = "2665.00"; }
+      else if (asset === "20") { document.getElementById('entry').value = "19800.0"; document.getElementById('sl').value = "19750.0"; document.getElementById('tp').value = "19950.0"; }
+      else if (asset === "100000") { document.getElementById('entry').value = "1.08500"; document.getElementById('sl').value = "1.08200"; document.getElementById('tp').value = "1.09400"; }
+      calculateRisk();
+    }
+
+    // Module Compound Simulator
+    function runCompoundSim() {
+      let currentBal = parseFloat(document.getElementById('cInitial').value) || 0;
+      const gainPct = parseFloat(document.getElementById('cGain').value) / 100 || 0;
+      const periods = parseInt(document.getElementById('cPeriods').value) || 0;
+
+      const tbody = document.getElementById('compoundBody');
+      tbody.innerHTML = '';
+
+      for (let i = 1; i <= periods; i++) {
+        const profit = currentBal * gainPct;
+        const endingBal = currentBal + profit;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>#${i}</td>
+          <td>$${currentBal.toFixed(2)}</td>
+          <td style="color:var(--green-profit)">+$${profit.toFixed(2)}</td>
+          <td><b>$${endingBal.toFixed(2)}</b></td>
+        `;
+        tbody.appendChild(tr);
+        currentBal = endingBal;
+      }
+    }
+
+    // Initial Load
+    renderJournal();
+    calculateRisk();
+    runCompoundSim();
+  </script>
+
+</body>
+</html>
